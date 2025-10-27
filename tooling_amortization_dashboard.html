@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bubbies Mochi Tray - Tooling Amortization Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 0;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 1px solid #e0e0e0;
+        }
+        
+        .control-group {
+            margin-bottom: 25px;
+        }
+        
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 14px;
+        }
+        
+        .control-group input[type="number"],
+        .control-group input[type="range"] {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .control-group input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .control-group input[type="range"] {
+            padding: 0;
+            height: 6px;
+            background: #e0e0e0;
+            border: none;
+            border-radius: 3px;
+        }
+        
+        .control-group input[type="range"]::-webkit-slider-thumb {
+            width: 18px;
+            height: 18px;
+            background: #667eea;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+        
+        .range-value {
+            display: block;
+            text-align: right;
+            color: #667eea;
+            font-weight: 600;
+            margin-top: 5px;
+            font-size: 13px;
+        }
+        
+        .info-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            margin-top: 20px;
+        }
+        
+        .info-box h3 {
+            font-size: 14px;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+        
+        .info-box p {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+        }
+        
+        .results {
+            padding: 30px;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .metric-card.success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .metric-card.warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .metric-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        .metric-subtext {
+            font-size: 11px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        .chart-container {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+        
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            font-size: 13px;
+            border-bottom: 2px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .highlight-row {
+            background: #e8f5e9 !important;
+            font-weight: 600;
+        }
+        
+        .recovered {
+            color: #11998e;
+            font-weight: 600;
+        }
+        
+        canvas {
+            max-height: 350px;
+        }
+        
+        @media (max-width: 968px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Bubbies Mochi Tray - Tooling Amortization Dashboard</h1>
+            <p>EcoFibre x Bubbies - 4 Mold Investment Recovery Analysis</p>
+        </div>
+        
+        <div class="dashboard">
+            <div class="controls">
+                <div class="control-group">
+                    <label>Mold Onboarding Schedule</label>
+                    <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 8px;">
+                        <div style="margin-bottom: 10px;">
+                            <label style="font-size: 12px; font-weight: 500;">Month 1 (Jan 2026):</label>
+                            <input type="number" id="moldsMonth1" value="1" min="0" max="10" step="1" style="width: 60px; padding: 5px; margin-left: 10px;">
+                            <span style="font-size: 12px; margin-left: 5px;">molds</span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <label style="font-size: 12px; font-weight: 500;">Month 2 (Feb 2026):</label>
+                            <input type="number" id="moldsMonth2" value="1" min="0" max="10" step="1" style="width: 60px; padding: 5px; margin-left: 10px;">
+                            <span style="font-size: 12px; margin-left: 5px;">molds</span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <label style="font-size: 12px; font-weight: 500;">Month 3 (Mar 2026):</label>
+                            <input type="number" id="moldsMonth3" value="2" min="0" max="10" step="1" style="width: 60px; padding: 5px; margin-left: 10px;">
+                            <span style="font-size: 12px; margin-left: 5px;">molds</span>
+                        </div>
+                        <div>
+                            <label style="font-size: 12px; font-weight: 500;">Month 4 (Apr 2026):</label>
+                            <input type="number" id="moldsMonth4" value="0" min="0" max="10" step="1" style="width: 60px; padding: 5px; margin-left: 10px;">
+                            <span style="font-size: 12px; margin-left: 5px;">molds</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="control-group">
+                    <label for="numberOfMolds">Total Number of Molds</label>
+                    <input type="number" id="numberOfMolds" value="4" step="1" min="1" max="10" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
+                </div>
+                
+                <div class="control-group">
+                    <label for="toolingCost">Total Tooling Investment ($)</label>
+                    <input type="number" id="toolingCost" value="92000" step="1000" min="0" readonly style="background-color: #f0f0f0; cursor: not-allowed;">
+                    <span class="range-value" id="moldCostBreakdown">4 molds × $23,000</span>
+                </div>
+                
+                <div class="control-group">
+                    <label for="basePrice">Base Price per Unit ($)</label>
+                    <input type="number" id="basePrice" value="0.089" step="0.001" min="0">
+                </div>
+                
+                <div class="control-group">
+                    <label for="priceIncrease">Tooling Recovery per Unit ($)</label>
+                    <input type="number" id="priceIncrease" value="0.0055" step="0.0001" min="0">
+                    <span class="range-value" id="priceIncreasePercent">+6.2%</span>
+                </div>
+                
+                <div class="control-group">
+                    <label for="weeklyVolume">Weekly Volume (units)</label>
+                    <input type="number" id="weeklyVolume" value="400000" step="10000" min="0">
+                </div>
+            </div>
+            
+            <div class="results">
+                <div class="metrics">
+                    <div class="metric-card" style="background: linear-gradient(135deg, #868f96 0%, #596164 100%);">
+                        <div class="metric-label">Previous Quoted Price (WITH TARIFF)</div>
+                        <div class="metric-value">$0.0979</div>
+                        <div class="metric-subtext">Per unit delivered to Phoenix, AZ</div>
+                    </div>
+                    
+                    <div class="metric-card">
+                        <div class="metric-label">New Price (with tariff)</div>
+                        <div class="metric-value" id="finalPrice">$0.104</div>
+                        <div class="metric-subtext">Per unit delivered to Phoenix, AZ</div>
+                    </div>
+                    
+                    <div class="metric-card success">
+                        <div class="metric-label">Recovery Timeline</div>
+                        <div class="metric-value" id="recoveryTime">10.0</div>
+                        <div class="metric-subtext">Months to break even</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <div class="chart-title">Cumulative Tooling Recovery Over Time</div>
+                    <canvas id="recoveryChart"></canvas>
+                </div>
+                
+                <div class="table-container">
+                    <table id="amortizationTable">
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Molds Active</th>
+                                <th>Units Produced</th>
+                                <th>Unit Price</th>
+                                <th>Monthly Recovery</th>
+                                <th>Cumulative Recovery</th>
+                                <th>Remaining Balance</th>
+                                <th>% Recovered</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let recoveryChart;
+        
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+        
+        function formatCurrencyDetailed(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 3,
+                maximumFractionDigits: 3
+            }).format(value);
+        }
+        
+        function formatNumber(value) {
+            return new Intl.NumberFormat('en-US').format(value);
+        }
+        
+        function calculateAmortization() {
+            const toolingCost = parseFloat(document.getElementById('toolingCost').value) || 0;
+            const basePrice = parseFloat(document.getElementById('basePrice').value) || 0;
+            const priceIncrease = parseFloat(document.getElementById('priceIncrease').value) || 0;
+            const weeklyVolume = parseFloat(document.getElementById('weeklyVolume').value) || 0;
+            
+            // Get mold schedule
+            const moldsMonth1 = parseInt(document.getElementById('moldsMonth1').value) || 0;
+            const moldsMonth2 = parseInt(document.getElementById('moldsMonth2').value) || 0;
+            const moldsMonth3 = parseInt(document.getElementById('moldsMonth3').value) || 0;
+            const moldsMonth4 = parseInt(document.getElementById('moldsMonth4').value) || 0;
+            
+            // Validation
+            if (toolingCost <= 0 || weeklyVolume <= 0 || basePrice < 0 || priceIncrease < 0) {
+                return;
+            }
+            
+            const tariffRate = 0.10;
+            const finalPricePerUnit = (basePrice + priceIncrease) * (1 + tariffRate);
+            
+            // Calculate production per mold per month
+            // Each mold produces 400,000 units per month (includes rejection buffer)
+            const unitsPerMoldPerMonth = 400000;
+            
+            // Calculate cumulative molds and recovery for each month
+            let cumulativeRecovery = 0;
+            let cumulativeMolds = 0;
+            const maxMonths = 24;
+            const schedule = [];
+            let fullyRecoveredMonth = -1;
+            
+            for (let month = 1; month <= maxMonths; month++) {
+                // Add molds based on schedule
+                if (month === 1) cumulativeMolds += moldsMonth1;
+                if (month === 2) cumulativeMolds += moldsMonth2;
+                if (month === 3) cumulativeMolds += moldsMonth3;
+                if (month === 4) cumulativeMolds += moldsMonth4;
+                
+                // Calculate units produced based on active molds
+                const monthlyUnits = cumulativeMolds * unitsPerMoldPerMonth;
+                
+                // Calculate recovery for this month
+                const moldCostThisMonth = 
+                    (month === 1 ? moldsMonth1 * 23000 : 0) +
+                    (month === 2 ? moldsMonth2 * 23000 : 0) +
+                    (month === 3 ? moldsMonth3 * 23000 : 0) +
+                    (month === 4 ? moldsMonth4 * 23000 : 0);
+                
+                const monthlyRecovery = monthlyUnits * priceIncrease;
+                const monthRecovery = Math.min(monthlyRecovery, toolingCost - cumulativeRecovery);
+                cumulativeRecovery += monthRecovery;
+                const remaining = Math.max(0, toolingCost - cumulativeRecovery);
+                const percentRecovered = (cumulativeRecovery / toolingCost) * 100;
+                
+                const isBreakEven = remaining === 0 && (schedule.length === 0 || schedule[schedule.length - 1]?.remaining > 0);
+                
+                schedule.push({
+                    month,
+                    units: monthlyUnits,
+                    monthlyRecovery: monthRecovery,
+                    cumulativeRecovery,
+                    remaining,
+                    percentRecovered,
+                    moldsAdded: moldCostThisMonth > 0 ? (moldCostThisMonth / 23000) : 0,
+                    cumulativeMolds: cumulativeMolds,
+                    isBreakEven: isBreakEven
+                });
+                
+                // Track when fully recovered
+                if (remaining === 0 && fullyRecoveredMonth === -1) {
+                    fullyRecoveredMonth = month;
+                    // Show one more month after recovery, then stop
+                    if (month < maxMonths) {
+                        // Add one more month to show price reduction
+                        month++;
+                        const finalMonthUnits = cumulativeMolds * unitsPerMoldPerMonth;
+                        schedule.push({
+                            month,
+                            units: finalMonthUnits,
+                            monthlyRecovery: 0,
+                            cumulativeRecovery,
+                            remaining: 0,
+                            percentRecovered: 100,
+                            moldsAdded: 0,
+                            cumulativeMolds: cumulativeMolds,
+                            isBreakEven: false
+                        });
+                    }
+                    break;
+                }
+            }
+            
+            // Find actual recovery month from schedule
+            const recoveryMonthIndex = schedule.findIndex(s => s.remaining === 0 && s.monthlyRecovery > 0);
+            let recoveryMonths = 999;
+            
+            if (recoveryMonthIndex >= 0) {
+                // Calculate precise recovery time including partial month
+                const previousMonth = recoveryMonthIndex > 0 ? schedule[recoveryMonthIndex - 1] : null;
+                if (previousMonth && previousMonth.remaining > 0) {
+                    const remainingAfterPrevMonth = previousMonth.remaining;
+                    const recoveryInFinalMonth = schedule[recoveryMonthIndex].monthlyRecovery;
+                    const fractionOfMonth = recoveryInFinalMonth > 0 ? remainingAfterPrevMonth / recoveryInFinalMonth : 0;
+                    recoveryMonths = recoveryMonthIndex + fractionOfMonth;
+                } else {
+                    recoveryMonths = recoveryMonthIndex + 1;
+                }
+            }
+            
+            // Update price increase percentage
+            const priceIncreasePercent = basePrice > 0 ? ((priceIncrease / basePrice) * 100).toFixed(1) : '0.0';
+            document.getElementById('priceIncreasePercent').textContent = `+${priceIncreasePercent}%`;
+            
+            // Update metrics
+            document.getElementById('finalPrice').textContent = formatCurrencyDetailed(finalPricePerUnit);
+            document.getElementById('recoveryTime').textContent = recoveryMonths < 999 ? recoveryMonths.toFixed(1) : '∞';
+            
+            // Update table
+            updateTable(schedule, basePrice, priceIncrease);
+            
+            // Update chart
+            updateChart(schedule, toolingCost, recoveryMonths);
+        }
+        
+        function formatCurrency4Decimals(value) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 4,
+                maximumFractionDigits: 4
+            }).format(value);
+        }
+        
+        function updateTable(schedule, basePrice, priceIncrease) {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+            
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 
+                              'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            const tariffRate = 0.10;
+            const priceWithRecovery = (basePrice + priceIncrease) * (1 + tariffRate);
+            const priceWithoutRecovery = 0.0979; // Original quoted price
+            
+            let toolingFullyRecovered = false;
+            
+            schedule.forEach((row, index) => {
+                const tr = document.createElement('tr');
+                if (row.isBreakEven) {
+                    tr.classList.add('highlight-row');
+                    toolingFullyRecovered = true;
+                }
+                
+                // After break-even, price drops to original
+                if (index > 0 && schedule[index - 1].remaining === 0) {
+                    toolingFullyRecovered = true;
+                }
+                
+                const currentPrice = toolingFullyRecovered ? priceWithoutRecovery : priceWithRecovery;
+                const priceDisplay = toolingFullyRecovered ? formatCurrency4Decimals(currentPrice) : formatCurrencyDetailed(currentPrice);
+                
+                const year = 2026 + Math.floor(index / 12);
+                const monthName = monthNames[index % 12];
+                
+                // Highlight molds column if new molds added
+                const moldsStyle = row.moldsAdded > 0 ? 'background-color: #e8f5e9; font-weight: 700;' : '';
+                const moldsText = row.moldsAdded > 0 
+                    ? `${row.cumulativeMolds} (+${row.moldsAdded})`
+                    : `${row.cumulativeMolds}`;
+                
+                tr.innerHTML = `
+                    <td><strong>${monthName} ${year}</strong></td>
+                    <td style="${moldsStyle}">${moldsText}</td>
+                    <td>${formatNumber(Math.round(row.units))}</td>
+                    <td><strong>${priceDisplay}</strong></td>
+                    <td>${formatCurrency(row.monthlyRecovery)}</td>
+                    <td class="${row.remaining === 0 ? 'recovered' : ''}">${formatCurrency(row.cumulativeRecovery)}</td>
+                    <td>${formatCurrency(row.remaining)}</td>
+                    <td><strong>${row.percentRecovered.toFixed(1)}%</strong></td>
+                `;
+                
+                tbody.appendChild(tr);
+            });
+        }
+        
+        function updateChart(schedule, toolingCost, recoveryMonths) {
+            const ctx = document.getElementById('recoveryChart').getContext('2d');
+            
+            if (recoveryChart) {
+                recoveryChart.destroy();
+            }
+            
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 
+                              'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            const labels = schedule.map((row, index) => {
+                const year = 2026 + Math.floor(index / 12);
+                const monthName = monthNames[index % 12];
+                return `${monthName} ${year}`;
+            });
+            
+            const cumulativeData = schedule.map(row => row.cumulativeRecovery);
+            const targetLine = schedule.map(() => toolingCost);
+            
+            recoveryChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Cumulative Recovery',
+                            data: cumulativeData,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Tooling Investment',
+                            data: targetLine,
+                            borderColor: '#f5576c',
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            fill: false,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15,
+                                font: {
+                                    size: 12,
+                                    weight: 600
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            titleFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 13
+                            },
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += formatCurrency(context.parsed.y);
+                                    return label;
+                                }
+                            }
+                        },
+                        annotation: {
+                            annotations: {
+                                breakEvenLine: {
+                                    type: 'line',
+                                    xMin: recoveryMonths - 1,
+                                    xMax: recoveryMonths - 1,
+                                    borderColor: '#11998e',
+                                    borderWidth: 2,
+                                    borderDash: [10, 5],
+                                    label: {
+                                        display: true,
+                                        content: `Break Even: ${recoveryMonths.toFixed(1)} months`,
+                                        position: 'start',
+                                        backgroundColor: '#11998e',
+                                        color: 'white',
+                                        font: {
+                                            size: 11,
+                                            weight: 'bold'
+                                        },
+                                        padding: 6
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return formatCurrency(value);
+                                },
+                                font: {
+                                    size: 11
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Debounce function to prevent excessive calculations
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        const debouncedCalculate = debounce(calculateAmortization, 300);
+        
+        // Update tooling cost based on mold schedule
+        function updateToolingCost() {
+            const moldsMonth1 = parseInt(document.getElementById('moldsMonth1').value) || 0;
+            const moldsMonth2 = parseInt(document.getElementById('moldsMonth2').value) || 0;
+            const moldsMonth3 = parseInt(document.getElementById('moldsMonth3').value) || 0;
+            const moldsMonth4 = parseInt(document.getElementById('moldsMonth4').value) || 0;
+            
+            const totalMolds = moldsMonth1 + moldsMonth2 + moldsMonth3 + moldsMonth4;
+            const costPerMold = 23000;
+            const totalCost = totalMolds * costPerMold;
+            
+            document.getElementById('numberOfMolds').value = totalMolds;
+            document.getElementById('toolingCost').value = totalCost;
+            document.getElementById('moldCostBreakdown').textContent = `${totalMolds} molds × $${costPerMold.toLocaleString()}`;
+            
+            debouncedCalculate();
+        }
+        
+        // Event listeners
+        document.getElementById('moldsMonth1').addEventListener('input', updateToolingCost);
+        document.getElementById('moldsMonth2').addEventListener('input', updateToolingCost);
+        document.getElementById('moldsMonth3').addEventListener('input', updateToolingCost);
+        document.getElementById('moldsMonth4').addEventListener('input', updateToolingCost);
+        document.getElementById('toolingCost').addEventListener('input', debouncedCalculate);
+        document.getElementById('basePrice').addEventListener('input', debouncedCalculate);
+        document.getElementById('priceIncrease').addEventListener('input', debouncedCalculate);
+        document.getElementById('weeklyVolume').addEventListener('input', debouncedCalculate);
+        
+        // Initial calculation
+        calculateAmortization();
+    </script>
+</body>
+</html>
